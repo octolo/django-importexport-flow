@@ -150,8 +150,7 @@ jobs:
 
           root = Path(django_importexport_flow.__file__).resolve().parent
           required = (
-              root / "templates/django_importexport_flow/admin/report_import_import_data.html",
-              root / "templates/django_importexport_flow/admin/report_import_import_confirm.html",
+              root / "static/django_importexport_flow/admin/import_preview.css",
           )
           missing = [str(path) for path in required if not path.is_file()]
           if missing:

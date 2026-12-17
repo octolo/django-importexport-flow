@@ -3,12 +3,12 @@
   "objects": [
     {
       "model": "django_importexport_flow.definition",
-      "pk": "f8b0dcdc-c3ca-4658-929a-88157086f676",
+      "pk": "f8f6fd3e-4bc8-465e-bcb7-e2efcef34f4a",
       "fields": {
         "created_by": null,
         "updated_by": null,
-        "created_at": "2026-11-17T13:51:20.406Z",
-        "updated_at": "2026-11-17T13:51:20.406Z",
+        "created_at": "2026-12-17T14:14:22.832Z",
+        "updated_at": "2026-12-17T14:14:22.832Z",
         "direction": "export",
         "name": "Sample fixture — Books (pdf)",
         "named_id": "sample-fixture-books-pdf",
@@ -21,14 +21,17 @@
         "manager_kwargs_config": {},
         "manager_kwargs_request": {},
         "manager_kwargs_mandatory": {},
+        "manager_method_kwargs_request": {},
         "order_by": [
           "title"
         ],
+        "filename_hook": "",
         "filter_config": {},
         "filter_request": {},
         "filter_mandatory": {},
         "columns_exclude": [],
         "exclude_primary_key": true,
+        "template_export": null,
         "match_fields": [],
         "max_relation_hops": null,
         "exclude_relations": []
@@ -36,80 +39,80 @@
     },
     {
       "model": "django_importexport_flow.categoryconfig",
-      "pk": 18,
+      "pk": 1019,
       "fields": {
         "configuration": {},
         "columns": [],
-        "definition": "f8b0dcdc-c3ca-4658-929a-88157086f676",
+        "definition": "f8f6fd3e-4bc8-465e-bcb7-e2efcef34f4a",
         "category_key": "document"
       }
     },
     {
       "model": "django_importexport_flow.formatconfig",
-      "pk": 26,
+      "pk": 1027,
       "fields": {
         "configuration": {
           "orientation": "landscape"
         },
         "hook": [],
-        "category_config": 18,
+        "category_config": 1019,
         "format_key": "pdf",
         "template": "<ul>{% for obj in object_list %}<li>{{ obj.title }}</li>{% endfor %}</ul>"
       }
     },
     {
       "model": "django_importexport_flow.categoryconfig",
-      "pk": 16,
+      "pk": 1017,
       "fields": {
         "configuration": {},
         "columns": [
           "title"
         ],
-        "definition": "f8b0dcdc-c3ca-4658-929a-88157086f676",
+        "definition": "f8f6fd3e-4bc8-465e-bcb7-e2efcef34f4a",
         "category_key": "spreadsheet"
       }
     },
     {
       "model": "django_importexport_flow.formatconfig",
-      "pk": 23,
+      "pk": 1024,
       "fields": {
         "configuration": {},
         "hook": [],
-        "category_config": 16,
+        "category_config": 1017,
         "format_key": "csv",
         "template": ""
       }
     },
     {
       "model": "django_importexport_flow.formatconfig",
-      "pk": 24,
+      "pk": 1025,
       "fields": {
         "configuration": {},
         "hook": [],
-        "category_config": 16,
+        "category_config": 1017,
         "format_key": "excel",
         "template": ""
       }
     },
     {
       "model": "django_importexport_flow.categoryconfig",
-      "pk": 17,
+      "pk": 1018,
       "fields": {
         "configuration": {},
         "columns": [
           "title"
         ],
-        "definition": "f8b0dcdc-c3ca-4658-929a-88157086f676",
+        "definition": "f8f6fd3e-4bc8-465e-bcb7-e2efcef34f4a",
         "category_key": "structured_data"
       }
     },
     {
       "model": "django_importexport_flow.formatconfig",
-      "pk": 25,
+      "pk": 1026,
       "fields": {
         "configuration": {},
         "hook": [],
-        "category_config": 17,
+        "category_config": 1018,
         "format_key": "json",
         "template": ""
       }

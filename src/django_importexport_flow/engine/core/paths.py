@@ -17,6 +17,13 @@ from ...utils.helpers import (
     resolve_column_header,
     resolve_expand_relation,
 )
+from .headers import (
+    configured_import_header_aliases,
+    header_similarity_threshold,
+    ignore_unknown_import_headers,
+    match_import_headers,
+    spreadsheet_configuration,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -458,6 +465,7 @@ def infer_column_paths_from_headers(
     headers: list[str],
     *,
     max_relation_hops: int | None = None,
+    configuration: dict[str, Any] | None = None,
 ) -> list[str] | None:
     """
     Map each file header to a column path by matching
@@ -479,7 +487,9 @@ def infer_column_paths_from_headers(
     catalogs = catalogs_for_paths(model, seen_paths)
     label_to_paths: dict[str, list[str]] = {}
     for path in seen_paths:
-        for label in import_header_aliases(model, path, catalogs=catalogs):
+        for label in import_header_aliases(
+            model, path, catalogs=catalogs, configuration=configuration
+        ):
             label_to_paths.setdefault(label, []).append(path)
 
     used: set[str] = set()
@@ -502,6 +512,10 @@ def resolve_import_column_paths(
 ) -> tuple[list[str], list[str]]:
     """
     Return ``(errors, column_paths)``.
+
+    With ``import_header_similarity_threshold``, resolve every header against
+    the allowed paths and their labels in every stored language, rejecting
+    ambiguities and duplicate targets.
 
     When the file has the **same column count** as the effective definition, paths
     are the full effective list (technical path headers or human labels resolved in
@@ -532,6 +546,23 @@ def resolve_import_column_paths(
     if df.shape[1] == 0:
         return [str(_("The file has no columns."))], []
 
+    threshold = header_similarity_threshold(import_definition)
+    ignore_unknown = ignore_unknown_import_headers(import_definition)
+    configuration = spreadsheet_configuration(import_definition)
+    configured_aliases = configured_import_header_aliases(
+        import_definition, allowed_paths=full_paths
+    )
+    if threshold is not None or ignore_unknown or configured_aliases:
+        errors, paths, _warnings = match_import_headers(
+            model,
+            [str(column) for column in df.columns],
+            full_paths,
+            threshold if threshold is not None else 100,
+            ignore_unknown_headers=ignore_unknown,
+            configuration=configuration,
+        )
+        return errors, paths
+
     if len(df.columns) == len(full_paths):
         return [], full_paths
 
@@ -549,6 +580,7 @@ def resolve_import_column_paths(
         model,
         [str(c) for c in df.columns],
         max_relation_hops=hops,
+        configuration=configuration,
     )
     if inferred is None:
         return [

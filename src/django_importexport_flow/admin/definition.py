@@ -54,11 +54,21 @@ from .mixins import (
     proxy_raw_id_widget,
     run_json_configuration_import,
 )
-from .preview import _filter_keys_from_cleaned, build_import_preview_list_payload
+from .preview import (
+    _filter_keys_from_cleaned,
+    build_import_validation_summary,
+    show_import_validation_messages,
+    validate_stored_import,
+)
 
 logger = logging.getLogger(__name__)
 
-_UPLOAD_FORM_CONTEXT = {"import_preview": False, "has_file_field": True}
+_UPLOAD_FORM_CONTEXT = {
+    "import_preview": False,
+    "has_file_field": True,
+    "save_label": _("Save"),
+    "save_buttons": [{"name": "_preview", "label": _("Preview"), "class": "info"}],
+}
 
 
 class StepInline(admin.TabularInline):
@@ -316,37 +326,6 @@ def _call_import_step(request, obj, form, action, *, memory_message, log_label):
     return {"form": form, **_UPLOAD_FORM_CONTEXT}
 
 
-def _validate_stored_import(request, obj, ask):
-    try:
-        return validate_import(
-            file=ask.data_file,
-            import_definition=obj,
-            max_bytes=MAX_TABULAR_IMPORT_BYTES,
-            user=ask.initiated_by,
-            filter_payload=ask.filter_payload,
-        )
-    except MemoryError:
-        logger.exception(
-            "Not enough memory reading import file for import definition pk=%s",
-            obj.pk,
-        )
-        messages.error(request, _("Not enough memory to read the import file."))
-    except TABULAR_ENGINE_RECOVERABLE as exc:
-        logger.warning(
-            "read_import_filefield failed for import definition pk=%s: %s",
-            obj.pk,
-            exc,
-        )
-        messages.error(request, str(exc))
-    except Exception as exc:
-        logger.exception(
-            "Unexpected error reading import file for import definition pk=%s",
-            obj.pk,
-        )
-        messages.error(request, str(exc))
-    return None
-
-
 def _load_pending_import_request(obj, uid):
     return ImportRequest.objects.filter(
         uuid=uid,
@@ -366,6 +345,18 @@ def _import_result_message(request, ask) -> None:
         return
     if ask.status == ImportRequest.Status.SUCCESS:
         messages.success(request, _("Imported %(n)s row(s).") % {"n": ask.imported_row_count or 0})
+        return
+    if (ask.imported_row_count or 0) > 0:
+        messages.warning(
+            request,
+            _(
+                "Imported %(n)s row(s); some rows were skipped. "
+                "See the import request record for details."
+            )
+            % {"n": ask.imported_row_count},
+        )
+        if ask.error_trace:
+            messages.warning(request, ask.error_trace[:4000])
         return
     messages.error(request, _("Import failed. See the import request record for details."))
     if ask.error_trace:
@@ -526,10 +517,7 @@ class ImportWorkflow:
     @admin_boost_view(
         "adminform",
         _("Import data (preview)"),
-        config=AdminBoostViewConfig(
-            permission="change",
-            template_name="django_importexport_flow/admin/report_import_import_data.html",
-        ),
+        config=AdminBoostViewConfig(permission="change"),
     )
     def import_tabular_data(self, request, obj, form=None):
         if not self.has_change_permission(request, obj):
@@ -561,12 +549,15 @@ class ImportWorkflow:
         )
         if isinstance(validated, dict) and "column_paths" not in validated:
             return validated
-        for warning in validated["warnings"]:
-            messages.warning(request, warning)
-        if validated["errors"]:
-            for error in validated["errors"]:
-                messages.error(request, error)
-            return {"form": form, **_UPLOAD_FORM_CONTEXT}
+        if validated["errors"] and "_preview" not in request.POST:
+            show_import_validation_messages(request, validated)
+            return {
+                "form": form,
+                **_UPLOAD_FORM_CONTEXT,
+            }
+        request_admin = self.admin_site.get_model_admin(ImportRequest)
+        if not request_admin.has_view_or_change_permission(request):
+            raise PermissionDenied
         created = _call_import_step(
             request,
             obj,
@@ -577,53 +568,57 @@ class ImportWorkflow:
                 filter_payload,
                 request.user,
                 inferred_column_paths=validated["column_paths"],
+                validation_report=build_import_validation_summary(validated),
             ),
             memory_message=_("Not enough memory to store the uploaded file."),
             log_label="Creating ImportRequest",
         )
         if isinstance(created, dict):
             return created
-        opts = self.model._meta
+        return self._import_preview_redirect(created)
+
+    def _import_preview_redirect(self, ask):
+        opts = ImportRequest._meta
         preview_url = reverse(
-            f"admin:{opts.app_label}_{opts.model_name}_import_tabular_preview",
-            args=[obj.pk],
+            f"admin:{opts.app_label}_{opts.model_name}_preview",
+            args=[ask.pk],
             current_app=self.admin_site.name,
         )
-        return HttpResponseRedirect(f"{preview_url}?import_request_uuid={created.uuid}")
+        return HttpResponseRedirect(preview_url)
 
     def _import_confirm_step(self, request, obj, form_class, cleaned):
         ask = _load_pending_import_request(obj, cleaned.get("import_request_uuid"))
         if ask is None:
             messages.error(request, _("Import request not found or already processed."))
             return _build_import_upload_response(form_class, None)
+        request_admin = self.admin_site.get_model_admin(ImportRequest)
+        if not request_admin.has_view_or_change_permission(request, ask):
+            raise PermissionDenied
+        validated = validate_stored_import(request, obj, ask)
+        if validated is None:
+            return _build_import_upload_response(form_class, None)
+        show_import_validation_messages(request, validated)
         async_ok = get_setting("IMPORT_TASK_BACKEND", "sync") != "sync" and bool(
             cleaned.get("defer_to_task")
         )
         ask.save(trigger_processing=True, asynchronous=async_ok)
         ask.refresh_from_db()
         _import_result_message(request, ask)
-        opts = self.model._meta
+        opts = ImportRequest._meta
         url = reverse(
             f"admin:{opts.app_label}_{opts.model_name}_change",
-            args=[obj.pk],
+            args=[ask.pk],
             current_app=self.admin_site.name,
         )
         return {"redirect_url": url}
 
     @admin_boost_view(
-        "list",
+        "redirect",
         _("Confirm import"),
-        config=AdminBoostViewConfig(
-            permission="change",
-            hidden=True,
-            template_name="django_importexport_flow/admin/report_import_import_confirm.html",
-        ),
+        config=AdminBoostViewConfig(permission="change", hidden=True),
     )
     def import_tabular_preview(self, request, obj):
-        """
-        Changelist preview: list payload with ``VirtualQuerySet`` and ephemeral ``ModelAdmin``
-        (django-boosted ``model_admin`` payload key).
-        """
+        """Legacy entrypoint: redirect to the ImportRequest native preview list."""
         if not self.has_change_permission(request, obj):
             raise PermissionDenied
 
@@ -646,43 +641,7 @@ class ImportWorkflow:
             )
             return HttpResponseRedirect(change_url)
 
-        out = _validate_stored_import(request, obj, ask)
-        if out is None:
-            return HttpResponseRedirect(change_url)
-
-        for w in out["warnings"]:
-            messages.warning(request, w)
-        if out["errors"]:
-            for e in out["errors"]:
-                messages.error(request, e)
-            return HttpResponseRedirect(change_url)
-
-        preview_labels = out["validation_dataset"]["column_labels"]
-        resolved_cols = out["column_paths"]
-        payload = build_import_preview_list_payload(
-            self,
-            out["dataframe"],
-            resolved_cols,
-            preview_labels,
-        )
-        FormClass = make_tabular_import_form_class(obj)
-        payload.update(
-            {
-                "import_request_uuid": str(ask.uuid),
-                "import_data_post_url": reverse(
-                    f"admin:{opts.app_label}_{opts.model_name}_import_tabular_data",
-                    args=[obj.pk],
-                    current_app=self.admin_site.name,
-                ),
-                "form": FormClass(
-                    initial={
-                        "step": TabularImportForm.STEP_CONFIRM,
-                        "import_request_uuid": ask.uuid,
-                    },
-                ),
-            }
-        )
-        return payload
+        return self._import_preview_redirect(ask)
 
 
 @admin.register(ExportDefinition)

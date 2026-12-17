@@ -3,12 +3,12 @@
   "objects": [
     {
       "model": "django_importexport_flow.definition",
-      "pk": "0e9b9fd0-154a-4757-b9e2-f3c4f1e774d2",
+      "pk": "cce8f22c-0aa2-40a0-864d-d0a9b9af660a",
       "fields": {
         "created_by": null,
         "updated_by": null,
-        "created_at": "2026-11-17T13:51:20.380Z",
-        "updated_at": "2026-11-17T13:51:20.380Z",
+        "created_at": "2026-12-17T14:14:22.818Z",
+        "updated_at": "2026-12-17T14:14:22.818Z",
         "direction": "export",
         "name": "Sample fixture — Authors (books as columns)",
         "named_id": "sample-fixture-authors-books-as-columns",
@@ -21,12 +21,15 @@
         "manager_kwargs_config": {},
         "manager_kwargs_request": {},
         "manager_kwargs_mandatory": {},
+        "manager_method_kwargs_request": {},
         "order_by": [],
+        "filename_hook": "",
         "filter_config": {},
         "filter_request": {},
         "filter_mandatory": {},
         "columns_exclude": [],
         "exclude_primary_key": true,
+        "template_export": null,
         "match_fields": [],
         "max_relation_hops": null,
         "exclude_relations": []
@@ -34,63 +37,63 @@
     },
     {
       "model": "django_importexport_flow.categoryconfig",
-      "pk": 4,
+      "pk": 1005,
       "fields": {
         "configuration": {},
         "columns": [
           "name",
           "book_set.*[title:pages:price]"
         ],
-        "definition": "0e9b9fd0-154a-4757-b9e2-f3c4f1e774d2",
+        "definition": "cce8f22c-0aa2-40a0-864d-d0a9b9af660a",
         "category_key": "spreadsheet"
       }
     },
     {
       "model": "django_importexport_flow.formatconfig",
-      "pk": 5,
+      "pk": 1006,
       "fields": {
         "configuration": {
           "delimiter": ";"
         },
         "hook": [],
-        "category_config": 4,
+        "category_config": 1005,
         "format_key": "csv",
         "template": ""
       }
     },
     {
       "model": "django_importexport_flow.formatconfig",
-      "pk": 6,
+      "pk": 1007,
       "fields": {
         "configuration": {
           "sheet": "Authors"
         },
         "hook": [],
-        "category_config": 4,
+        "category_config": 1005,
         "format_key": "excel",
         "template": ""
       }
     },
     {
       "model": "django_importexport_flow.categoryconfig",
-      "pk": 5,
+      "pk": 1006,
       "fields": {
         "configuration": {},
         "columns": [
           "name",
           "book_set.*[title:pages:price]"
         ],
-        "definition": "0e9b9fd0-154a-4757-b9e2-f3c4f1e774d2",
+        "definition": "cce8f22c-0aa2-40a0-864d-d0a9b9af660a",
         "category_key": "structured_data"
       }
     },
     {
       "model": "django_importexport_flow.formatconfig",
-      "pk": 7,
+      "pk": 1008,
       "fields": {
         "configuration": {},
         "hook": [],
-        "category_config": 5,
+        "category_config": 1006,
         "format_key": "json",
         "template": ""
       }

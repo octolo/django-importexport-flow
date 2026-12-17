@@ -52,7 +52,12 @@ def _dump(objects) -> dict:
     return {"format_version": 2, "objects": json.loads(raw)}
 
 
-def _write(name: str, definition: Definition) -> None:
+def _write(
+    name: str,
+    definition: Definition,
+    *,
+    column_translations: list[dict[str, str]] | None = None,
+) -> None:
     payload = _dump(_iter_tree(definition))
     steps = definition.steps.select_related("definition")
     if steps.exists():
@@ -71,6 +76,8 @@ def _write(name: str, definition: Definition) -> None:
         payload["column_translations"] = sorted(
             rows, key=lambda row: (row["path"], row["language"])
         )
+    if column_translations is not None:
+        payload["column_translations"] = column_translations
     path = OUT_DIR / name
     path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print("Wrote", path.name)
@@ -378,6 +385,90 @@ def main() -> None:
     for filename, definition in imports:
         attach_import_spreadsheet(definition)
         _write(filename, definition)
+
+    validation = _import(
+        "Sample fixture — Import validation playground",
+        "Upload import_validation_playground.csv to preview every built-in field "
+        "validator, all cleaners, custom processes, explicit header aliases, and "
+        "multilingual fuzzy headers. The file intentionally contains blocking errors.",
+        FieldShowcase,
+        max_relation_hops=0,
+        columns_exclude=_exclude_except(
+            FieldShowcase,
+            [
+                "char_f",
+                "text_f",
+                "slug_f",
+                "email_f",
+                "url_f",
+                "int_f",
+                "posint_f",
+                "float_f",
+                "decimal_f",
+                "bool_f",
+                "bool_null_f",
+                "date_f",
+                "datetime_f",
+                "time_f",
+                "duration_f",
+                "uuid_f",
+                "json_f",
+                "ip_f",
+            ],
+            max_relation_hops=0,
+        ),
+    )
+    validation_category = attach_import_spreadsheet(
+        validation,
+        {
+            "import_header_similarity_threshold": 90,
+            "import_ignore_unknown_headers": False,
+            "import_phone_country": "FR",
+            "import_header_aliases": {
+                "email_f": ["courriel", "adresse email"],
+                "url_f": ["lien web", "site url"],
+                "decimal_f": ["montant", "montant creance", "cout creance"],
+            },
+            "import_field_cleaners": {
+                "char_f": ["strip"],
+                "text_f": ["strip", "collapse_whitespace", "phone"],
+                "email_f": ["email"],
+                "slug_f": ["strip", "tests.sample.import_validation.lowercase_slug"],
+            },
+            "import_field_types": {
+                "char_f": "str",
+                "email_f": "email",
+                "url_f": "url",
+                "slug_f": "slug",
+                "posint_f": "positive_integer",
+                "date_f": "date",
+                "datetime_f": "datetime",
+                "time_f": "time",
+                "uuid_f": "uuid",
+                "json_f": "json",
+            },
+            "import_field_validators": {
+                "char_f": ["ipv4"],
+                "text_f": ["phone"],
+                "slug_f": ["tests.sample.import_validation.validate_available_slug"],
+                "int_f": ["int", "integer", "port"],
+                "float_f": ["float", "positive_float"],
+                "decimal_f": ["decimal", "positive_decimal", "percentage"],
+                "bool_f": ["bool", "boolean"],
+                "ip_f": ["ip", "ip_address", "ipv6"],
+            },
+        },
+    )
+    validation_category.format_configs.filter(format_key="excel").delete()
+    _write(
+        "report_import_validation_playground.json",
+        validation,
+        column_translations=[
+            {"path": "char_f", "language": "fr", "label": "Adresse IPv4"},
+            {"path": "text_f", "language": "en", "label": "Phone number"},
+            {"path": "slug_f", "language": "fr", "label": "Identifiant"},
+        ],
+    )
 
     price = _import(
         "Sample fixture — Import books (set price)",

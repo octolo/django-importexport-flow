@@ -80,6 +80,22 @@ def test_generator_preserves_combined_steps(monkeypatch, tmp_path):
         first.pk,
         second.pk,
     ]
+    validation = generated("report_import_validation_playground.json")
+    checked_in = _load("report_import_validation_playground.json")
+    generated_category = next(
+        obj["fields"]
+        for obj in validation["objects"]
+        if obj["model"] == "django_importexport_flow.categoryconfig"
+    )
+    expected_category = next(
+        obj["fields"]
+        for obj in checked_in["objects"]
+        if obj["model"] == "django_importexport_flow.categoryconfig"
+    )
+    assert generated_category["configuration"] == expected_category["configuration"]
+    assert validation["column_translations"] == checked_in["column_translations"]
+    playground = import_import_definition(validation)
+    assert playground.named_id == "sample-fixture-import-validation-playground"
 
 
 @pytest.mark.django_db

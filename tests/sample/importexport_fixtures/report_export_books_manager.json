@@ -3,12 +3,12 @@
   "objects": [
     {
       "model": "django_importexport_flow.definition",
-      "pk": "7ca5298e-48ee-4f96-9e9b-c7f4ae0c9149",
+      "pk": "781b8f49-5c8c-4130-9ad1-e63641bfb26b",
       "fields": {
         "created_by": null,
         "updated_by": null,
-        "created_at": "2026-11-17T13:51:20.388Z",
-        "updated_at": "2026-11-17T13:51:20.388Z",
+        "created_at": "2026-12-17T14:14:22.822Z",
+        "updated_at": "2026-12-17T14:14:22.822Z",
         "direction": "export",
         "name": "Sample fixture — Books (manager kwargs)",
         "named_id": "sample-fixture-books-manager-kwargs",
@@ -29,12 +29,15 @@
             "min_price": "price__gte"
           }
         },
+        "manager_method_kwargs_request": {},
         "order_by": [],
+        "filename_hook": "",
         "filter_config": {},
         "filter_request": {},
         "filter_mandatory": {},
         "columns_exclude": [],
         "exclude_primary_key": true,
+        "template_export": null,
         "match_fields": [],
         "max_relation_hops": null,
         "exclude_relations": []
@@ -42,59 +45,59 @@
     },
     {
       "model": "django_importexport_flow.categoryconfig",
-      "pk": 8,
+      "pk": 1009,
       "fields": {
         "configuration": {},
         "columns": [
           "title",
           "pages"
         ],
-        "definition": "7ca5298e-48ee-4f96-9e9b-c7f4ae0c9149",
+        "definition": "781b8f49-5c8c-4130-9ad1-e63641bfb26b",
         "category_key": "spreadsheet"
       }
     },
     {
       "model": "django_importexport_flow.formatconfig",
-      "pk": 11,
+      "pk": 1012,
       "fields": {
         "configuration": {},
         "hook": [],
-        "category_config": 8,
+        "category_config": 1009,
         "format_key": "csv",
         "template": ""
       }
     },
     {
       "model": "django_importexport_flow.formatconfig",
-      "pk": 12,
+      "pk": 1013,
       "fields": {
         "configuration": {},
         "hook": [],
-        "category_config": 8,
+        "category_config": 1009,
         "format_key": "excel",
         "template": ""
       }
     },
     {
       "model": "django_importexport_flow.categoryconfig",
-      "pk": 9,
+      "pk": 1010,
       "fields": {
         "configuration": {},
         "columns": [
           "title",
           "pages"
         ],
-        "definition": "7ca5298e-48ee-4f96-9e9b-c7f4ae0c9149",
+        "definition": "781b8f49-5c8c-4130-9ad1-e63641bfb26b",
         "category_key": "structured_data"
       }
     },
     {
       "model": "django_importexport_flow.formatconfig",
-      "pk": 13,
+      "pk": 1014,
       "fields": {
         "configuration": {},
         "hook": [],
-        "category_config": 9,
+        "category_config": 1010,
         "format_key": "json",
         "template": ""
       }

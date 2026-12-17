@@ -1,4 +1,4 @@
-"""Verify that built wheels contain the admin templates and static files."""
+"""Verify that built wheels contain the packaged static files."""
 
 from __future__ import annotations
 
@@ -7,8 +7,7 @@ from pathlib import Path
 from zipfile import ZipFile
 
 EXPECTED = (
-    "django_importexport_flow/templates/django_importexport_flow/admin/report_import_import_confirm.html",
-    "django_importexport_flow/templates/django_importexport_flow/admin/report_import_import_data.html",
+    "django_importexport_flow/static/django_importexport_flow/admin/import_preview.css",
 )
 MIGRATIONS = "django_importexport_flow/migrations/"
 

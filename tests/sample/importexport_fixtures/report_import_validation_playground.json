@@ -1,0 +1,167 @@
+{
+  "format_version": 2,
+  "objects": [
+    {
+      "model": "django_importexport_flow.definition",
+      "pk": "ad49fed5-3a81-4734-816b-c9721e81e8a2",
+      "fields": {
+        "created_by": null,
+        "updated_by": null,
+        "created_at": "2026-12-17T14:14:22.885Z",
+        "updated_at": "2026-12-17T14:14:22.885Z",
+        "direction": "import",
+        "name": "Sample fixture — Import validation playground",
+        "named_id": "sample-fixture-import-validation-playground",
+        "description": "Upload import_validation_playground.csv to preview every built-in field validator, all cleaners, custom processes, explicit header aliases, and multilingual fuzzy headers. The file intentionally contains blocking errors.",
+        "target": [
+          "sample",
+          "fieldshowcase"
+        ],
+        "manager": "objects.all",
+        "manager_kwargs_config": {},
+        "manager_kwargs_request": {},
+        "manager_kwargs_mandatory": {},
+        "manager_method_kwargs_request": {},
+        "order_by": [],
+        "filename_hook": "",
+        "filter_config": {},
+        "filter_request": {},
+        "filter_mandatory": {},
+        "columns_exclude": [
+          "bigint_f",
+          "smallint_f",
+          "possmall_f",
+          "posbigint_f",
+          "binary_f",
+          "file_f",
+          "fk_author"
+        ],
+        "exclude_primary_key": true,
+        "template_export": null,
+        "match_fields": [],
+        "max_relation_hops": 0,
+        "exclude_relations": []
+      }
+    },
+    {
+      "model": "django_importexport_flow.categoryconfig",
+      "pk": 1032,
+      "fields": {
+        "configuration": {
+          "import_header_similarity_threshold": 90,
+          "import_ignore_unknown_headers": false,
+          "import_phone_country": "FR",
+          "import_header_aliases": {
+            "email_f": [
+              "courriel",
+              "adresse email"
+            ],
+            "url_f": [
+              "lien web",
+              "site url"
+            ],
+            "decimal_f": [
+              "montant",
+              "montant creance",
+              "cout creance"
+            ]
+          },
+          "import_field_cleaners": {
+            "char_f": [
+              "strip"
+            ],
+            "text_f": [
+              "strip",
+              "collapse_whitespace",
+              "phone"
+            ],
+            "email_f": [
+              "email"
+            ],
+            "slug_f": [
+              "strip",
+              "tests.sample.import_validation.lowercase_slug"
+            ]
+          },
+          "import_field_types": {
+            "char_f": "str",
+            "email_f": "email",
+            "url_f": "url",
+            "slug_f": "slug",
+            "posint_f": "positive_integer",
+            "date_f": "date",
+            "datetime_f": "datetime",
+            "time_f": "time",
+            "uuid_f": "uuid",
+            "json_f": "json"
+          },
+          "import_field_validators": {
+            "char_f": [
+              "ipv4"
+            ],
+            "text_f": [
+              "phone"
+            ],
+            "slug_f": [
+              "tests.sample.import_validation.validate_available_slug"
+            ],
+            "int_f": [
+              "int",
+              "integer",
+              "port"
+            ],
+            "float_f": [
+              "float",
+              "positive_float"
+            ],
+            "decimal_f": [
+              "decimal",
+              "positive_decimal",
+              "percentage"
+            ],
+            "bool_f": [
+              "bool",
+              "boolean"
+            ],
+            "ip_f": [
+              "ip",
+              "ip_address",
+              "ipv6"
+            ]
+          }
+        },
+        "columns": [],
+        "definition": "ad49fed5-3a81-4734-816b-c9721e81e8a2",
+        "category_key": "spreadsheet"
+      }
+    },
+    {
+      "model": "django_importexport_flow.formatconfig",
+      "pk": 1049,
+      "fields": {
+        "configuration": {},
+        "hook": [],
+        "category_config": 1032,
+        "format_key": "csv",
+        "template": ""
+      }
+    }
+  ],
+  "column_translations": [
+    {
+      "path": "char_f",
+      "language": "fr",
+      "label": "Adresse IPv4"
+    },
+    {
+      "path": "text_f",
+      "language": "en",
+      "label": "Phone number"
+    },
+    {
+      "path": "slug_f",
+      "language": "fr",
+      "label": "Identifiant"
+    }
+  ]
+}

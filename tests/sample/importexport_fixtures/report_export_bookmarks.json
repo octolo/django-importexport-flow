@@ -3,12 +3,12 @@
   "objects": [
     {
       "model": "django_importexport_flow.definition",
-      "pk": "2e483cb2-8186-4dc0-8ec0-0fd0f7ce13f5",
+      "pk": "38aad58e-89b9-4b56-a0b1-9cb39995656b",
       "fields": {
         "created_by": null,
         "updated_by": null,
-        "created_at": "2026-11-17T13:51:20.421Z",
-        "updated_at": "2026-11-17T13:51:20.421Z",
+        "created_at": "2026-12-17T14:14:22.839Z",
+        "updated_at": "2026-12-17T14:14:22.839Z",
         "direction": "export",
         "name": "Sample fixture — Bookmarks (generic fk)",
         "named_id": "sample-fixture-bookmarks-generic-fk",
@@ -21,12 +21,15 @@
         "manager_kwargs_config": {},
         "manager_kwargs_request": {},
         "manager_kwargs_mandatory": {},
+        "manager_method_kwargs_request": {},
         "order_by": [],
+        "filename_hook": "",
         "filter_config": {},
         "filter_request": {},
         "filter_mandatory": {},
         "columns_exclude": [],
         "exclude_primary_key": true,
+        "template_export": null,
         "match_fields": [],
         "max_relation_hops": null,
         "exclude_relations": []
@@ -34,7 +37,7 @@
     },
     {
       "model": "django_importexport_flow.categoryconfig",
-      "pk": 23,
+      "pk": 1024,
       "fields": {
         "configuration": {},
         "columns": [
@@ -42,35 +45,35 @@
           "object_id",
           "content_type.model"
         ],
-        "definition": "2e483cb2-8186-4dc0-8ec0-0fd0f7ce13f5",
+        "definition": "38aad58e-89b9-4b56-a0b1-9cb39995656b",
         "category_key": "spreadsheet"
       }
     },
     {
       "model": "django_importexport_flow.formatconfig",
-      "pk": 33,
+      "pk": 1034,
       "fields": {
         "configuration": {},
         "hook": [],
-        "category_config": 23,
+        "category_config": 1024,
         "format_key": "csv",
         "template": ""
       }
     },
     {
       "model": "django_importexport_flow.formatconfig",
-      "pk": 34,
+      "pk": 1035,
       "fields": {
         "configuration": {},
         "hook": [],
-        "category_config": 23,
+        "category_config": 1024,
         "format_key": "excel",
         "template": ""
       }
     },
     {
       "model": "django_importexport_flow.categoryconfig",
-      "pk": 24,
+      "pk": 1025,
       "fields": {
         "configuration": {},
         "columns": [
@@ -78,17 +81,17 @@
           "object_id",
           "content_type.model"
         ],
-        "definition": "2e483cb2-8186-4dc0-8ec0-0fd0f7ce13f5",
+        "definition": "38aad58e-89b9-4b56-a0b1-9cb39995656b",
         "category_key": "structured_data"
       }
     },
     {
       "model": "django_importexport_flow.formatconfig",
-      "pk": 35,
+      "pk": 1036,
       "fields": {
         "configuration": {},
         "hook": [],
-        "category_config": 24,
+        "category_config": 1025,
         "format_key": "json",
         "template": ""
       }

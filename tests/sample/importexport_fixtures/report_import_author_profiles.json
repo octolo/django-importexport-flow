@@ -3,12 +3,12 @@
   "objects": [
     {
       "model": "django_importexport_flow.definition",
-      "pk": "9c82fe0b-030f-4063-8f77-56588c52b8d2",
+      "pk": "1f177ebd-121e-45c1-9ebd-6a6b8b1b860d",
       "fields": {
         "created_by": null,
         "updated_by": null,
-        "created_at": "2026-11-17T13:51:20.447Z",
-        "updated_at": "2026-11-17T13:51:20.447Z",
+        "created_at": "2026-12-17T14:14:22.872Z",
+        "updated_at": "2026-12-17T14:14:22.872Z",
         "direction": "import",
         "name": "Sample fixture — Import author profiles",
         "named_id": "sample-fixture-import-author-profiles",
@@ -21,12 +21,15 @@
         "manager_kwargs_config": {},
         "manager_kwargs_request": {},
         "manager_kwargs_mandatory": {},
+        "manager_method_kwargs_request": {},
         "order_by": [],
+        "filename_hook": "",
         "filter_config": {},
         "filter_request": {},
         "filter_mandatory": {},
         "columns_exclude": [],
         "exclude_primary_key": true,
+        "template_export": null,
         "match_fields": [],
         "max_relation_hops": null,
         "exclude_relations": []
@@ -34,32 +37,32 @@
     },
     {
       "model": "django_importexport_flow.categoryconfig",
-      "pk": 27,
+      "pk": 1028,
       "fields": {
         "configuration": {},
         "columns": [],
-        "definition": "9c82fe0b-030f-4063-8f77-56588c52b8d2",
+        "definition": "1f177ebd-121e-45c1-9ebd-6a6b8b1b860d",
         "category_key": "spreadsheet"
       }
     },
     {
       "model": "django_importexport_flow.formatconfig",
-      "pk": 40,
+      "pk": 1041,
       "fields": {
         "configuration": {},
         "hook": [],
-        "category_config": 27,
+        "category_config": 1028,
         "format_key": "csv",
         "template": ""
       }
     },
     {
       "model": "django_importexport_flow.formatconfig",
-      "pk": 41,
+      "pk": 1042,
       "fields": {
         "configuration": {},
         "hook": [],
-        "category_config": 27,
+        "category_config": 1028,
         "format_key": "excel",
         "template": ""
       }

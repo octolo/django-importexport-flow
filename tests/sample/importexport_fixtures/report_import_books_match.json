@@ -3,12 +3,12 @@
   "objects": [
     {
       "model": "django_importexport_flow.definition",
-      "pk": "55522936-6631-4e9d-ad1c-5a3f5d879cf3",
+      "pk": "6eb3066d-d465-44dd-b581-84c9aa861f5f",
       "fields": {
         "created_by": null,
         "updated_by": null,
-        "created_at": "2026-11-17T13:51:20.444Z",
-        "updated_at": "2026-11-17T13:51:20.444Z",
+        "created_at": "2026-12-17T14:14:22.870Z",
+        "updated_at": "2026-12-17T14:14:22.870Z",
         "direction": "import",
         "name": "Sample fixture — Import books (match title)",
         "named_id": "sample-fixture-import-books-match-title",
@@ -21,7 +21,9 @@
         "manager_kwargs_config": {},
         "manager_kwargs_request": {},
         "manager_kwargs_mandatory": {},
+        "manager_method_kwargs_request": {},
         "order_by": [],
+        "filename_hook": "",
         "filter_config": {},
         "filter_request": {},
         "filter_mandatory": {},
@@ -40,6 +42,7 @@
           "tags.1.category.name"
         ],
         "exclude_primary_key": true,
+        "template_export": null,
         "match_fields": [
           "title"
         ],
@@ -49,45 +52,77 @@
     },
     {
       "model": "django_importexport_flow.categoryconfig",
-      "pk": 25,
+      "pk": 1026,
       "fields": {
         "configuration": {},
         "columns": [],
-        "definition": "55522936-6631-4e9d-ad1c-5a3f5d879cf3",
+        "definition": "6eb3066d-d465-44dd-b581-84c9aa861f5f",
         "category_key": "spreadsheet"
       }
     },
     {
       "model": "django_importexport_flow.formatconfig",
-      "pk": 36,
+      "pk": 1037,
       "fields": {
         "configuration": {},
         "hook": [],
-        "category_config": 25,
+        "category_config": 1026,
         "format_key": "csv",
         "template": ""
       }
     },
     {
       "model": "django_importexport_flow.formatconfig",
-      "pk": 37,
+      "pk": 1038,
       "fields": {
         "configuration": {},
         "hook": [],
-        "category_config": 25,
+        "category_config": 1026,
         "format_key": "excel",
         "template": ""
       }
     }
   ],
   "column_translations": [
-    {"path": "metadata", "language": "fr", "label": "Métadonnées"},
-    {"path": "metadata.lang", "language": "fr", "label": "Langue"},
-    {"path": "pages", "language": "fr", "label": "Pages"},
-    {"path": "price", "language": "fr", "label": "Prix"},
-    {"path": "tags.name", "language": "fr", "label": "Étiquette"},
-    {"path": "title", "language": "en", "label": "Title"},
-    {"path": "title", "language": "fr", "label": "Titre"},
-    {"path": "title_len", "language": "fr", "label": "Longueur du titre"}
+    {
+      "path": "metadata",
+      "language": "fr",
+      "label": "Métadonnées"
+    },
+    {
+      "path": "metadata.lang",
+      "language": "fr",
+      "label": "Langue"
+    },
+    {
+      "path": "pages",
+      "language": "fr",
+      "label": "Pages"
+    },
+    {
+      "path": "price",
+      "language": "fr",
+      "label": "Prix"
+    },
+    {
+      "path": "tags.name",
+      "language": "fr",
+      "label": "Étiquette"
+    },
+    {
+      "path": "title",
+      "language": "en",
+      "label": "Title"
+    },
+    {
+      "path": "title",
+      "language": "fr",
+      "label": "Titre"
+    },
+    {
+      "path": "title_len",
+      "language": "fr",
+      "label": "Longueur du titre"
+    }
   ]
 }

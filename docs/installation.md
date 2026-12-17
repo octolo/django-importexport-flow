@@ -46,6 +46,8 @@ Optional keys live in ``settings.DJANGO_IMPORTEXPORT_FLOW``:
 |-----|---------|---------|
 | ``ESCAPE_SPREADSHEET_FORMULAS`` | ``True`` | Prefix dangerous CSV/Excel text with ``'``. |
 | ``ALLOWED_HOOK_MODULE_PREFIXES`` | ``None`` | ``None`` allows any importable hook. A list allows those module prefixes. ``[]`` allows native hooks only. |
+| ``CLEANER_ALIASES`` | ``{}`` | Alias-to-callable-path overrides, merged with built-in import cleaners. Registration does not activate a cleaner. |
+| ``VALIDATOR_ALIASES`` | ``{}`` | Alias-to-callable-path overrides, merged with built-in import validators. Used by `import_field_validators` and `import_field_types`. |
 | ``MAX_XLSX_ARCHIVE_MEMBERS`` | ``1000`` | Maximum entries in an ``.xlsx`` ZIP. |
 | ``MAX_XLSX_UNCOMPRESSED_BYTES`` | 50 MiB | Maximum declared uncompressed size. |
 | ``MAX_XLSX_COMPRESSION_RATIO`` | ``100`` | Maximum ``file_size / compress_size`` for one entry. |

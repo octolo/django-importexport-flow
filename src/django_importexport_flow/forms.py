@@ -204,7 +204,11 @@ class TabularImportForm(forms.Form):
     import_request_uuid = forms.UUIDField(required=False, widget=forms.HiddenInput)
     file = forms.FileField(
         label=_("Data file"),
-        help_text=_("CSV or Excel (.xlsx). Tabular JSON uploads are not supported."),
+        help_text=_(
+            "CSV or Excel (.xlsx). Tabular JSON uploads are not supported. "
+            "Preview stores the upload and opens the validation list without importing. "
+            "Save requires a valid upload before confirmation."
+        ),
         required=False,
         widget=forms.ClearableFileInput(
             attrs={

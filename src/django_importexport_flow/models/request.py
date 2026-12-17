@@ -352,6 +352,7 @@ class ImportRequest(AuditMixin, models.Model):
     One user upload + filter snapshot for a tabular import. Each confirmation or
     relaunch creates a **new** row so history stays linear; failed rows keep
     ``error_trace`` for support.
+    ``validation_report`` stores the latest pre-import validation summary.
 
     Optional business scope via :class:`~django_importexport_flow.models.ImportRequestRelatedObject`
     (see admin inlines or :meth:`active_imports_for_object`).
@@ -405,6 +406,13 @@ class ImportRequest(AuditMixin, models.Model):
         null=True,
         blank=True,
         verbose_name=_("Imported row count"),
+    )
+    validation_report = models.JSONField(
+        default=dict,
+        blank=True,
+        editable=False,
+        verbose_name=_("Validation report"),
+        help_text=_("Latest validation summary, diagnostics, and source-cell coordinates."),
     )
     error_trace = models.TextField(
         blank=True,

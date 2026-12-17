@@ -3,12 +3,12 @@
   "objects": [
     {
       "model": "django_importexport_flow.definition",
-      "pk": "265fb2ec-96f2-4131-89f8-727831283e65",
+      "pk": "016b3494-a778-4e3c-b5cf-c5c3f7ad9ef8",
       "fields": {
         "created_by": null,
         "updated_by": null,
-        "created_at": "2026-11-17T13:51:20.450Z",
-        "updated_at": "2026-11-17T13:51:20.450Z",
+        "created_at": "2026-12-17T14:14:22.876Z",
+        "updated_at": "2026-12-17T14:14:22.876Z",
         "direction": "import",
         "name": "Sample fixture — Import books (delegate)",
         "named_id": "sample-fixture-import-books-delegate",
@@ -21,7 +21,9 @@
         "manager_kwargs_config": {},
         "manager_kwargs_request": {},
         "manager_kwargs_mandatory": {},
+        "manager_method_kwargs_request": {},
         "order_by": [],
+        "filename_hook": "",
         "filter_config": {},
         "filter_request": {},
         "filter_mandatory": {},
@@ -41,6 +43,7 @@
           "tags.1.category.name"
         ],
         "exclude_primary_key": true,
+        "template_export": null,
         "match_fields": [],
         "max_relation_hops": null,
         "exclude_relations": []
@@ -48,32 +51,32 @@
     },
     {
       "model": "django_importexport_flow.categoryconfig",
-      "pk": 30,
+      "pk": 1031,
       "fields": {
         "configuration": {},
         "columns": [],
-        "definition": "265fb2ec-96f2-4131-89f8-727831283e65",
+        "definition": "016b3494-a778-4e3c-b5cf-c5c3f7ad9ef8",
         "category_key": "spreadsheet"
       }
     },
     {
       "model": "django_importexport_flow.formatconfig",
-      "pk": 46,
+      "pk": 1047,
       "fields": {
         "configuration": {},
         "hook": [],
-        "category_config": 30,
+        "category_config": 1031,
         "format_key": "csv",
         "template": ""
       }
     },
     {
       "model": "django_importexport_flow.formatconfig",
-      "pk": 47,
+      "pk": 1048,
       "fields": {
         "configuration": {},
         "hook": [],
-        "category_config": 30,
+        "category_config": 1031,
         "format_key": "excel",
         "template": ""
       }

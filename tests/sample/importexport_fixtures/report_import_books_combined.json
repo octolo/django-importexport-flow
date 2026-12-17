@@ -3,23 +3,33 @@
   "objects": [
     {
       "model": "django_importexport_flow.definition",
-      "pk": "ee9d9960-eebf-466a-847f-e698b2945afc",
+      "pk": "b467dd80-f1ce-4943-b0fc-c7da91134320",
       "fields": {
+        "created_by": null,
+        "updated_by": null,
+        "created_at": "2026-12-17T14:14:22.891Z",
+        "updated_at": "2026-12-17T14:14:22.891Z",
         "direction": "import",
         "name": "Sample fixture — Import books (combined)",
         "named_id": "sample-fixture-import-books-combined",
         "description": "Import books, then set their prices from their page counts.",
-        "target": ["sample", "book"],
+        "target": [
+          "sample",
+          "book"
+        ],
         "manager": "objects.all",
         "manager_kwargs_config": {},
         "manager_kwargs_request": {},
         "manager_kwargs_mandatory": {},
+        "manager_method_kwargs_request": {},
         "order_by": [],
+        "filename_hook": "",
         "filter_config": {},
         "filter_request": {},
         "filter_mandatory": {},
         "columns_exclude": [],
         "exclude_primary_key": true,
+        "template_export": null,
         "match_fields": [],
         "max_relation_hops": null,
         "exclude_relations": []
@@ -27,28 +37,34 @@
     },
     {
       "model": "django_importexport_flow.categoryconfig",
-      "pk": 91,
+      "pk": 1034,
       "fields": {
         "configuration": {},
         "columns": [],
-        "definition": "ee9d9960-eebf-466a-847f-e698b2945afc",
+        "definition": "b467dd80-f1ce-4943-b0fc-c7da91134320",
         "category_key": "spreadsheet"
       }
     },
     {
       "model": "django_importexport_flow.formatconfig",
-      "pk": 141,
+      "pk": 1053,
       "fields": {
         "configuration": {},
         "hook": [],
-        "category_config": 91,
+        "category_config": 1034,
         "format_key": "csv",
         "template": ""
       }
     }
   ],
   "steps": [
-    {"definition": "sample-fixture-import-books-match-title", "position": 1},
-    {"definition": "sample-fixture-import-books-set-price", "position": 2}
+    {
+      "definition": "sample-fixture-import-books-match-title",
+      "position": 1
+    },
+    {
+      "definition": "sample-fixture-import-books-set-price",
+      "position": 2
+    }
   ]
 }

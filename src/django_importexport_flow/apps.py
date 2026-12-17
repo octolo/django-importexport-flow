@@ -27,6 +27,8 @@ class DjangoImportExportFlowConfig(AppConfig):
         "EXPORT_ADMIN_OFFER_ASYNC": True,
         "EXPORT_ADMIN_ASYNC_DEFAULT": False,
         "IMPORT_PREVIEW_ROW_LIMIT": 30,
+        "CLEANER_ALIASES": {},
+        "VALIDATOR_ALIASES": {},
         "SERIALIZATION_FORMAT_VERSION": 2,
         # Dotted path to a Django storage class. None uses Django's default storage.
         # Example: "storages.backends.s3boto3.S3Boto3Storage"

@@ -54,6 +54,109 @@ def _csv(name: str) -> BytesIO:
 
 
 @pytest.mark.django_db
+def test_validation_playground_has_clean_rows_warnings_and_field_errors():
+    from django_importexport_flow.engine.core.io import read_uploaded_file
+    from django_importexport_flow.engine.core.paths import sample_headers_for_import_definition
+    from django_importexport_flow.engine.core.preview import validate_import_preview
+
+    definition = _import("report_import_validation_playground.json")
+    frame = read_uploaded_file(_csv("import_validation_playground.csv"), 1_000_000)
+
+    with translation.override("en"):
+        errors, warnings, paths, normalized = validate_import_preview(frame, definition)
+        clean_errors, clean_warnings, _, cleaned = validate_import_preview(
+            frame.iloc[:2, :-2].copy(), definition
+        )
+        headers = sample_headers_for_import_definition(definition, column_paths=paths)
+
+    assert not clean_errors
+    assert clean_warnings
+    assert cleaned.iloc[1]["text_f"] == "+33612345678"
+    assert cleaned.iloc[1]["email_f"] == "person@example.com"
+    assert cleaned.iloc[1]["slug_f"] == "warning-slug"
+    assert cleaned.iloc[1]["char_f"] == "192.0.2.2"
+    assert normalized is not None
+    assert any("Commentaire" in error for error in errors)
+    assert any("Multiple headers" in error and "bool_null_f" in error for error in errors)
+    assert "bool_null_f" not in paths
+    for path, header in zip(paths, headers, strict=True):
+        assert any(
+            "Row 4," in error and (f"column {path}:" in error or f"column {header}:" in error)
+            for error in errors
+        ), (path, errors)
+    assert any("Row 7," in error and "reserved" in error for error in errors)
+    assert any("Row 5, column int_f:" in error and "65535" in error for error in errors)
+    assert any("Row 5, column decimal_f:" in error and "100" in error for error in errors)
+    assert any("Row 6," in error and "email" in error for error in errors)
+    assert normalized.iloc[4]["email_f"] == "one@example.com // two@example.com"
+    assert normalized.iloc[5]["text_f"] == "+33 6 12 34 56 78 ext 9"
+    assert any("Identifian" in warning and "similarity" in warning for warning in warnings)
+    assert "email_f" in paths and "url_f" in paths and "decimal_f" in paths
+    assert not any("courriel" in warning and "similarity" in warning for warning in warnings)
+    assert not any("montant creance" in warning and "similarity" in warning for warning in warnings)
+    for cleaner in ("strip", "collapse_whitespace", "phone", "email", "lowercase_slug"):
+        assert any(cleaner in warning for warning in warnings)
+    assert any("Row 7," in warning and "could not clean" in warning for warning in warnings)
+    assert not FieldShowcase.objects.exists()
+
+
+@pytest.mark.django_db
+def test_validation_playground_header_errors_block_direct_import(settings, tmp_path):
+    settings.MEDIA_ROOT = tmp_path
+    definition = _import("report_import_validation_playground.json")
+    result = process_import(
+        file=_csv("import_validation_playground.csv"), import_definition=definition
+    )
+    assert result["success"] is False
+    assert not FieldShowcase.objects.exists()
+
+
+@pytest.mark.django_db
+def test_validation_playground_admin_displays_errors_and_warnings(client, settings, tmp_path):
+    from django.contrib.auth import get_user_model
+    from django.core.files.uploadedfile import SimpleUploadedFile
+    from django.urls import reverse
+
+    settings.MEDIA_ROOT = tmp_path
+    user = get_user_model().objects.create_superuser("playground", password="test-password")
+    client.force_login(user)
+    definition = _import("report_import_validation_playground.json")
+    url = reverse(
+        "admin:django_importexport_flow_importdefinition_import_tabular_data",
+        args=[definition.pk],
+    )
+
+    response = client.post(
+        url,
+        {
+            "step": "upload",
+            "_preview": "1",
+            "file": SimpleUploadedFile(
+                "import_validation_playground.csv",
+                _csv("import_validation_playground.csv").read(),
+                content_type="text/csv",
+            ),
+        },
+        follow=True,
+    )
+
+    assert response.status_code == 200
+    assert b"Value normalized by cleaner" in response.content
+    assert b"This identifier is reserved" in response.content
+    assert b"similarity" in response.content
+    assert b"Commentaire" in response.content
+    assert b"Multiple headers" in response.content
+    report = response.context["import_validation"]
+    paths = [column["path"] for column in report["columns"]]
+    reserved = report["rows"][5]["cells"][paths.index("slug_f")]
+    assert any("reserved" in error for error in reserved["errors"])
+    phone = report["rows"][5]["cells"][paths.index("text_f")]
+    assert any("could not clean" in warning for warning in phone["warnings"])
+    assert b"Confirm import" not in response.content
+    assert not FieldShowcase.objects.exists()
+
+
+@pytest.mark.django_db
 def test_fixture_books_lists_catalog_rows():
     _catalog()
     definition = _export("report_export_books.json")

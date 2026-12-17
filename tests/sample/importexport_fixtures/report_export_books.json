@@ -3,12 +3,12 @@
   "objects": [
     {
       "model": "django_importexport_flow.definition",
-      "pk": "13254f99-eab3-4c76-8fea-558ae12d99ea",
+      "pk": "ae8b88b8-c6f0-4982-9929-83e2dbe3412a",
       "fields": {
         "created_by": null,
         "updated_by": null,
-        "created_at": "2026-11-17T13:51:20.373Z",
-        "updated_at": "2026-11-17T13:51:20.373Z",
+        "created_at": "2026-12-17T14:14:22.814Z",
+        "updated_at": "2026-12-17T14:14:22.815Z",
         "direction": "export",
         "name": "Sample fixture — Books (all rows)",
         "named_id": "sample-fixture-books-all-rows",
@@ -21,7 +21,9 @@
         "manager_kwargs_config": {},
         "manager_kwargs_request": {},
         "manager_kwargs_mandatory": {},
+        "manager_method_kwargs_request": {},
         "order_by": [],
+        "filename_hook": "",
         "filter_config": {
           "price__gte": 0
         },
@@ -35,6 +37,7 @@
         },
         "columns_exclude": [],
         "exclude_primary_key": true,
+        "template_export": null,
         "match_fields": [],
         "max_relation_hops": null,
         "exclude_relations": []
@@ -42,28 +45,28 @@
     },
     {
       "model": "django_importexport_flow.categoryconfig",
-      "pk": 3,
+      "pk": 1004,
       "fields": {
         "configuration": {},
         "columns": [],
-        "definition": "13254f99-eab3-4c76-8fea-558ae12d99ea",
+        "definition": "ae8b88b8-c6f0-4982-9929-83e2dbe3412a",
         "category_key": "document"
       }
     },
     {
       "model": "django_importexport_flow.formatconfig",
-      "pk": 4,
+      "pk": 1005,
       "fields": {
         "configuration": {},
         "hook": [],
-        "category_config": 3,
+        "category_config": 1004,
         "format_key": "pdf",
         "template": "<ul>{% for obj in object_list %}<li>{{ obj.title }}</li>{% endfor %}</ul>"
       }
     },
     {
       "model": "django_importexport_flow.categoryconfig",
-      "pk": 1,
+      "pk": 1002,
       "fields": {
         "configuration": {},
         "columns": [
@@ -73,39 +76,39 @@
           "metadata",
           "author.name"
         ],
-        "definition": "13254f99-eab3-4c76-8fea-558ae12d99ea",
+        "definition": "ae8b88b8-c6f0-4982-9929-83e2dbe3412a",
         "category_key": "spreadsheet"
       }
     },
     {
       "model": "django_importexport_flow.formatconfig",
-      "pk": 1,
+      "pk": 1002,
       "fields": {
         "configuration": {
           "delimiter": ";"
         },
         "hook": [],
-        "category_config": 1,
+        "category_config": 1002,
         "format_key": "csv",
         "template": ""
       }
     },
     {
       "model": "django_importexport_flow.formatconfig",
-      "pk": 2,
+      "pk": 1003,
       "fields": {
         "configuration": {
           "sheet": "Books"
         },
         "hook": [],
-        "category_config": 1,
+        "category_config": 1002,
         "format_key": "excel",
         "template": ""
       }
     },
     {
       "model": "django_importexport_flow.categoryconfig",
-      "pk": 2,
+      "pk": 1003,
       "fields": {
         "configuration": {},
         "columns": [
@@ -115,30 +118,62 @@
           "metadata",
           "author.name"
         ],
-        "definition": "13254f99-eab3-4c76-8fea-558ae12d99ea",
+        "definition": "ae8b88b8-c6f0-4982-9929-83e2dbe3412a",
         "category_key": "structured_data"
       }
     },
     {
       "model": "django_importexport_flow.formatconfig",
-      "pk": 3,
+      "pk": 1004,
       "fields": {
         "configuration": {},
         "hook": [],
-        "category_config": 2,
+        "category_config": 1003,
         "format_key": "json",
         "template": ""
       }
     }
   ],
   "column_translations": [
-    {"path": "metadata", "language": "fr", "label": "Métadonnées"},
-    {"path": "metadata.lang", "language": "fr", "label": "Langue"},
-    {"path": "pages", "language": "fr", "label": "Pages"},
-    {"path": "price", "language": "fr", "label": "Prix"},
-    {"path": "tags.name", "language": "fr", "label": "Étiquette"},
-    {"path": "title", "language": "en", "label": "Title"},
-    {"path": "title", "language": "fr", "label": "Titre"},
-    {"path": "title_len", "language": "fr", "label": "Longueur du titre"}
+    {
+      "path": "metadata",
+      "language": "fr",
+      "label": "Métadonnées"
+    },
+    {
+      "path": "metadata.lang",
+      "language": "fr",
+      "label": "Langue"
+    },
+    {
+      "path": "pages",
+      "language": "fr",
+      "label": "Pages"
+    },
+    {
+      "path": "price",
+      "language": "fr",
+      "label": "Prix"
+    },
+    {
+      "path": "tags.name",
+      "language": "fr",
+      "label": "Étiquette"
+    },
+    {
+      "path": "title",
+      "language": "en",
+      "label": "Title"
+    },
+    {
+      "path": "title",
+      "language": "fr",
+      "label": "Titre"
+    },
+    {
+      "path": "title_len",
+      "language": "fr",
+      "label": "Longueur du titre"
+    }
   ]
 }

@@ -22,7 +22,7 @@ likewise narrow the concrete configuration models. Serialization version 2 store
 | Area | Legacy / stable name | Notes |
 |------|----------------------|--------|
 | **Upload storage** | `report_import_asks/%Y/%m/`, `export_outputs/%Y/%m/` | Default paths. Override the storage and path callable with `IMPORT_FILE_STORAGE`, `EXPORT_OUTPUT_STORAGE`, `IMPORT_FILE_UPLOAD_TO`, and `EXPORT_OUTPUT_UPLOAD_TO`. |
-| **Admin templates** | `report_import_import_data.html`, `report_import_import_confirm.html` | Under `templates/django_importexport_flow/admin/`. |
+| **Admin UI** | Native django-boosted adminform / list / confirm | Upload, preview, and confirm no longer ship custom admin templates. |
 | **Serialization** | `definition`, `categoryconfig`, `formatconfig` | Version 2. Version 1 and unpublished intermediate model names are rejected. |
 | **Public aliases** | `serialize_report_import` / `import_report_import`, `sample_headers_for_report_import`, `create_import_ask`, `run_tabular_import_for_*`, **ReportImport\*** forms | Same objects as the `*_import_definition` / **TabularImport\*** names; kept for backward compatibility. Defined in `utils/serialization.py`, `engine/core/import_.py`, `.forms`, and lazy exports on the package root. |
 

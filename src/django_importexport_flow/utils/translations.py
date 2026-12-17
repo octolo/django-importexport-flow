@@ -195,6 +195,33 @@ def _slot_header_aliases(
     return True
 
 
+def _add_configured_import_aliases(
+    aliases: set[str],
+    path: str,
+    configuration: dict[str, Any] | None,
+) -> None:
+    """Merge ``import_header_aliases`` synonyms for ``path`` into ``aliases``."""
+    from .helpers import normalize_table_column
+
+    if not isinstance(configuration, dict):
+        return
+    configured = configuration.get("import_header_aliases")
+    if not isinstance(configured, dict):
+        return
+    raw = configured.get(path)
+    if raw is None:
+        raw = configured.get(normalize_table_column(path))
+    values = [raw] if isinstance(raw, str) else raw if isinstance(raw, list) else []
+    for value in values:
+        if not isinstance(value, str) or not value.strip():
+            continue
+        label = value.strip()
+        aliases.add(label)
+        normalized = normalize_table_column(label)
+        if normalized:
+            aliases.add(normalized)
+
+
 def import_header_aliases(
     model: type[models.Model],
     path: str,
@@ -212,6 +239,7 @@ def import_header_aliases(
         aliases.add(override)
     for text in all_column_translations(model, path, catalog=catalogs.get(model)):
         aliases.add(text)
+    _add_configured_import_aliases(aliases, path, configuration)
     if _slot_header_aliases(model, path, aliases, catalogs):
         return {item for item in aliases if item}
     leaf = _leaf_model_path(model, path)

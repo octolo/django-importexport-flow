@@ -21,7 +21,7 @@ from .items import (
     import_row_slots_need_post_create,
 )
 from .paths import IMPORT_COLUMN_PATHS_KEY, effective_import_column_paths
-from .preview import normalize_import_dataframe
+from .preview import collect_skip_row_indices, normalize_import_dataframe
 from .processor import run_import_processor
 
 
@@ -33,6 +33,7 @@ def create_import_request(
     *,
     relaunched_from: Any = None,
     inferred_column_paths: list[str] | None = None,
+    validation_report: dict[str, Any] | None = None,
     related_object: Any | None = None,
     trigger_processing: bool = False,
     asynchronous: bool = False,
@@ -53,6 +54,7 @@ def create_import_request(
         initiated_by=user,
         status=cast("str", ImportRequest.Status.PENDING),
         relaunched_from=relaunched_from,
+        validation_report=dict(validation_report or {}),
     )
     ask.save()
     attach_import_file(
@@ -150,10 +152,14 @@ def _prepare_import_rows(
     dyn: dict[str, Any],
     *,
     first_data_line_number: int,
+    skip_row_indices: set[int] | None = None,
 ) -> tuple[list[tuple[int, dict[str, Any], dict[str, Any]]], list[str]]:
     prepared: list[tuple[int, dict[str, Any], dict[str, Any]]] = []
     errors: list[str] = []
+    skip = skip_row_indices or set()
     for row_idx, row_data in enumerate(df.iterrows()):
+        if row_idx in skip:
+            continue
         try:
             row_kw, m2m_slots = _scalar_model_kwargs(
                 model, import_definition, row_data[1], column_paths
@@ -279,6 +285,8 @@ def _execute_rows(
     filter_cleaned: dict[str, Any],
     *,
     first_data_line_number: int = 2,
+    skip_row_indices: set[int] | None = None,
+    pre_errors: list[str] | None = None,
 ) -> tuple[int, list[str]]:
     """
     Rows are grouped into batches of at most ``TABULAR_IMPORT_BATCH_SIZE`` (default
@@ -290,6 +298,7 @@ def _execute_rows(
       rows still commit and errors stay per-line.
     * Rows that need :func:`~django_importexport_flow.engine.core.items._apply_slot_relations`
       stay on the per-row transactional path.
+    * ``skip_row_indices`` drops preview-invalid rows so force import can keep valid ones.
     """
     model = import_definition.target.model_class()
     if model is None:
@@ -331,7 +340,10 @@ def _execute_rows(
         base,
         dyn,
         first_data_line_number=first_data_line_number,
+        skip_row_indices=skip_row_indices,
     )
+    if pre_errors:
+        errors = [*pre_errors, *errors]
     return _persist_prepared_rows(
         model,
         prepared,
@@ -387,11 +399,19 @@ def _run_single_import(
         return 0, norm_errs
 
     first_line = int(meta.get("first_data_line", 2))
+    pre_errors, skip_indices = collect_skip_row_indices(
+        df_norm,
+        import_definition,
+        list(meta.get("column_paths", column_paths)),
+        first_data_line=first_line,
+    )
     return _execute_rows(
         import_definition,
         df_norm,
         fp_payload,
         first_data_line_number=first_line,
+        skip_row_indices=skip_indices,
+        pre_errors=pre_errors,
     )
 
 

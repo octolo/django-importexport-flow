@@ -14,7 +14,7 @@ class DefinitionQuerySet(models.QuerySet):
 
 
 class DefinitionManager(models.Manager):
-    def get_queryset(self) -> DefinitionQuerySet:
+    def get_queryset(self) -> DefinitionQuerySet:  # type: ignore[override]
         return (
             DefinitionQuerySet(model=self.model, using=self._db)
             .annotate(step_count=models.Count("steps", distinct=True))
@@ -42,12 +42,12 @@ class DefinitionManager(models.Manager):
 
 
 class ExportDefinitionManager(DefinitionManager):
-    def get_queryset(self) -> DefinitionQuerySet:
+    def get_queryset(self) -> DefinitionQuerySet:  # type: ignore[override]
         return super().get_queryset().exports()
 
 
 class ImportDefinitionManager(DefinitionManager):
-    def get_queryset(self) -> DefinitionQuerySet:
+    def get_queryset(self) -> DefinitionQuerySet:  # type: ignore[override]
         return super().get_queryset().imports()
 
 

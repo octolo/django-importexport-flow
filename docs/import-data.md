@@ -2,13 +2,340 @@
 
 On an import **`Definition`** change page, **Import data** opens a wizard:
 
-1. **Upload** — choose a **CSV** or **Excel (.xlsx)** file whose **headers** match the example for this definition (technical field paths or the same human-readable labels as in the example). **Tabular JSON upload is not supported** (JSON remains available for *example template* download and for **definition** import/export). Fill **filter** fields (`fr_get_*`, `fr_kw_*`) the same way as **Process export** on exports. An **`ImportRequest`** is created in **pending** status: uploaded file + filter payload are stored for audit.
-2. **Preview** — first rows are shown. Validation checks headers and the **first data row** (required scalar fields on the target model).
+1. **Upload** — choose a **CSV** or **Excel (.xlsx)** file whose **headers** match the example for this definition (technical field paths or the same human-readable labels as in the example). **Tabular JSON upload is not supported** (JSON remains available for *example template* download and for **definition** import/export). Fill **filter** fields (`fr_get_*`, `fr_kw_*`) the same way as **Process export** on exports.
+   The django-boosted form offers **Save** and **Preview**:
+   - **Preview** validates, stores the upload in a pending `ImportRequest`, and
+     redirects to a dedicated django-boosted **admin list view**, including when
+     the file has validation errors. This **Preview** subview belongs to the
+     `ImportRequest` and is also accessible from its admin change page.
+     No data is imported at this stage.
+     The native read-only result list displays recognized, cleaned columns,
+     with small red and orange counts beside affected values and original
+     source-row numbers. Select a count to see its messages. A summary appears
+     above the list. Wide tables scroll horizontally to keep columns readable.
+     Valid uploads can be confirmed
+     from this page without uploading the file again.
+   - **Save** validates and stores a valid upload and its filter payload in a
+     **pending** `ImportRequest`, then opens the confirmation preview.
+   All errors are grouped in one expandable admin error message, and all
+   warnings in one expandable warning message; individual diagnostics are
+   preserved. Header and
+   configuration diagnostics remain in this recap rather than being assigned
+   to guessed cells. The table respects `IMPORT_PREVIEW_ROW_LIMIT`, while
+   validation and the grouped recap cover the entire file.
+
+   Each stored wizard upload records a read-only JSON `ImportRequest.validation_report`.
+   Opening the request's Preview subview or attempting confirmation refreshes
+   this summary, including `validated_at`, `row_count`, `column_paths`,
+   `error_count`, `warning_count`, and `errors` / `warnings`. Each diagnostic has
+   `message`, `row`, and `column`; global diagnostics use `null` coordinates.
+   Preview cell values are not copied into this field. An empty object means
+   no validation summary has been recorded yet, for example on an API-created
+   request before it has been previewed.
+
+   `error_trace` remains separate: it contains execution tracebacks or row-write
+   failures, not the validation summary. A pending request can therefore have
+   validation errors without being marked as an execution failure.
+   Preview access requires request view/change permission; uploading and
+   confirming additionally require change permission on the import definition.
+   Confirmation returns to the import request's change page after execution.
+   The former definition-level preview URL remains a redirect for compatibility.
+
+2. **Preview** — first rows are shown. Validation checks headers and validates
+   every supplied scalar value against its target Django model field, including
+   that field's validators. Errors identify the source row and column; any error
+   blocks confirmation. For semantic checks not expressed by the model, set
+   `import_field_types` on the spreadsheet `CategoryConfig.configuration`, for
+   example `{"import_field_types": {"contact_email": "email", "homepage": "url"}}`.
+   Supported types are `str`, `email`, `url`, `slug`, `int`/`integer`,
+   `positive_integer`, `float`, `positive_float`, `decimal`, `positive_decimal`,
+   `percentage`, `port`, `bool`/`boolean`, `date`, `datetime`, `time`, `uuid`,
+   `ip`/`ip_address`, `ipv4`, `ipv6`, `json`, and `phone`. Phone validation
+   checks a general number syntax, not country-specific numbering plans. This
+   mapping uses technical import paths; dotted model paths are resolved to
+   their related field. Overrides validate values; persisted conversion still
+   follows the model field.
+   To normalize text before both preview validation and persistence, configure
+   `import_field_cleaners` on the same spreadsheet category:
+
+   ```json
+   {
+     "import_field_cleaners": {
+       "full_name": ["collapse_whitespace"]
+     }
+   }
+   ```
+
+   `collapse_whitespace` replaces each run of whitespace with one space and
+   trims the ends; `strip` only trims the ends. A cleaner can be a string or an
+   ordered list of cleaner names or dotted callable paths. Cleaners apply only
+   to string cells. Custom import processors must perform their own cleaning.
+
+   Cleaners report non-blocking warnings with the source row and column whenever
+   they change a value. If a cleaner cannot normalize a value, it leaves that
+   value unchanged and reports a warning. Field validators run afterwards and
+   produce blocking errors when the cleaned value is still invalid. Invalid
+   cleaner configuration remains a blocking configuration error.
+
+   The `email` cleaner trims the ends and corrects a comma or semicolon used
+   instead of the final domain dot, for example `monemail@domain,com` or
+   `monemail@domain;com` becomes `monemail@domain.com`, with a warning:
+
+   ```json
+   {
+     "import_field_cleaners": {"email": ["email"]},
+     "import_field_types": {"email": "email"}
+   }
+   ```
+
+   Use your technical field path instead of the `email` key. The explicit type
+   is optional for a Django `EmailField`, whose validators already check the
+   result. The cleaner never selects or discards addresses: a cell containing
+   `one@domain,com // two@domain;com` becomes
+   `one@domain.com // two@domain.com`, reports a warning, and still fails email
+   validation because multiple addresses are not one valid email.
+
+   The `phone` cleaner uses country numbering metadata to validate and normalize
+   numbers to E.164 before validation and persistence:
+
+   ```json
+   {
+     "import_phone_country": "FR",
+     "import_field_cleaners": {
+       "phone": ["strip", "phone"]
+     }
+   }
+   ```
+
+   Replace the `phone` field key with an allowed technical import path.
+   `import_phone_country` is an ISO country code, defaulting to `FR`. It is only
+   a fallback for national numbers: `06 12 34 56 78` becomes `+33612345678`.
+   Numbers starting with `+` or `00` keep their international calling code,
+   regardless of the fallback country. Empty cells stay empty. Invalid numbers
+   and extensions are preserved with a row/column warning rather than losing
+   data; configure the `phone` field type to reject invalid syntax as an error.
+   Supply telephone cells as text to preserve national leading zeros.
 3. **Confirm** — POST runs the import and updates the same **`ImportRequest`**: **success** or **failure**, `imported_row_count`, `error_trace`, `completed_at`. If **`IMPORT_TASK_BACKEND`** is not **`sync`** and **`IMPORT_ADMIN_OFFER_ASYNC`** is true, the form can show **Process import in background**; when checked, status becomes **`processing`** first, then the configured backend (**`thread`**, **Celery**, **django-rq**) runs **`run_import_request`**.
 
 Settings (defaults in **`DjangoImportExportFlowConfig.default_settings`**, overridable via **`DJANGO_IMPORTEXPORT_FLOW`**): **`IMPORT_TASK_BACKEND`** (`sync` \| `thread` \| `celery` \| `rq`), **`IMPORT_ADMIN_OFFER_ASYNC`**, **`IMPORT_ADMIN_ASYNC_DEFAULT`**, **`PERSIST_IMPORT_REQUEST_FILES`** and **`PERSIST_EXPORT_REQUEST_FILES`** (both default **true**; when **false**, a synchronous call keeps that file in memory and leaves the request file field empty). **`IMPORT_FILE_STORAGE`** and **`EXPORT_OUTPUT_STORAGE`** are dotted storage classes; empty uses Django's default storage. **`IMPORT_FILE_UPLOAD_TO`** and **`EXPORT_OUTPUT_UPLOAD_TO`** are either a relative path template (`report_import_asks/%Y/%m/`, `export_outputs/%Y/%m/`) or a dotted `callable(instance, filename)`. A template must contain `/` or `%`. API: **`process_import(..., run_async=True)`** returns **`queued=True`** when the row is deferred; CLI: **`process_import ... --async`**. The admin wizard, relaunch, and async workers require **`PERSIST_IMPORT_REQUEST_FILES`**.
 
 Implementation: **`django_importexport_flow.task.get_import_task_backend`**, **`dispatch_import_request`**; workers call **`django_importexport_flow.tasks.execute_import_request_by_uuid`** (Celery task name **`django_importexport_flow.run_import_request`**). Those backends only control execution. In the standard pipeline, the file is read by the format hook list on **`FormatConfig`**: empty uses the native hook, and a non-empty list replaces it. Hook options stay in **`configuration`**.
+
+### Sample validation playground
+
+In the test application, run **Load sample fixtures**, then open
+**Sample fixture — Import validation playground** and choose **Import data**.
+The loader automatically includes
+[`report_import_validation_playground.json`](../tests/sample/importexport_fixtures/report_import_validation_playground.json).
+Upload and click **Preview** with
+[`import_validation_playground.csv`](../tests/sample/importexport_fixtures/tabular/import_validation_playground.csv)
+to see blocking errors and non-blocking warnings together on the preview page.
+No new model or migration is needed: the definition targets `FieldShowcase`.
+
+The definition explicitly configures every built-in validator name (including
+synonyms), all four built-in cleaners, sample custom cleaner/validator paths, and
+`import_header_aliases` for `email_f` (`courriel`), `url_f` (`Lien web`), and
+`decimal_f` (`montant creance`). It uses the `FR` telephone fallback and a 90%
+header similarity threshold. Headers mix French, English, configured aliases, and
+technical paths; `Identifian` approximately matches the stored French label
+`Identifiant`, even with English active.
+
+| CSV line | Demonstration |
+|----------|---------------|
+| 2 | Valid values for every configured check. |
+| 3 | Trimming, repeated spaces, national telephone normalization, email punctuation correction, and custom slug lowercasing; no field errors. |
+| 4 | Invalid scalar values across all columns, including native duration validation. The unrestricted `str` type itself accepts text. |
+| 5 | Port above 65535, negative positive-float value, and percentage above 100. |
+| 6 | Multiple email addresses stay in the cell and fail validation after cleaning; international `00` telephone conversion, negative port/decimal, and IPv4 rejected by the IPv6 validator. |
+| 7 | Telephone extension preserved with a cleaner warning, plus a reserved identifier rejected by the custom validator. |
+
+The same CSV also contains an unknown `Commentaire` header and two columns
+targeting `bool_null_f`. The preview reports these header errors alongside cell
+errors and cleaner warnings. Both duplicated columns are excluded from field
+validation; neither is chosen arbitrarily. Uniquely matched columns are still
+validated, and any remaining header error blocks confirmation.
+
+The misspelled header produces a warning for the whole file. For a preview
+without blocking errors, remove the last two columns and keep only the header
+and the first two data rows.
+Custom process implementations are in
+[`tests/sample/import_validation.py`](../tests/sample/import_validation.py).
+They use direct callable paths, so the demo needs no project-wide alias settings.
+If hook modules are restricted, allow `tests.sample.import_validation`.
+
+Set `import_ignore_unknown_headers` to `true` to ignore the comment column with
+a warning. The duplicate-target error and invalid cell values still block import.
+
+### Ignoring comment columns
+
+To allow extra columns such as comments, set this option on the import's
+spreadsheet `CategoryConfig.configuration`:
+
+```json
+{
+  "import_ignore_unknown_headers": true
+}
+```
+
+The option is disabled by default and must be a JSON boolean. Unknown headers
+produce warnings, and their cells are not cleaned, validated, or persisted.
+It works with exact header recognition alone or together with
+`import_header_similarity_threshold`. Ambiguous matches and multiple headers
+targeting the same field remain blocking errors. A file without any recognized
+import column is also rejected.
+
+Regardless of this option, the standard preview aggregates header errors and
+field errors wherever the column-to-field mapping is unambiguous. It does not
+guess the type of unknown or ambiguous columns. Standard execution remains
+strict: blocking header errors prevent any rows from being written.
+
+### Explicit header aliases
+
+A field already matches its technical path, Django `verbose_name`, and every
+stored `ColumnTranslation` label. To accept additional synonyms in uploaded
+files (for example `montant creance` or `cout creance` for `amount`), set
+`import_header_aliases` on the spreadsheet `CategoryConfig.configuration`:
+
+```json
+{
+  "import_header_aliases": {
+    "amount": ["montant creance", "cout creance", "amount_creditor"]
+  }
+}
+```
+
+Keys must be allowed technical import paths. Values accept a non-empty string or
+list of non-empty strings. Matching is exact after trim, with case and inner
+whitespace normalized the same way as similarity scoring. Configured aliases are
+import synonyms only: they do not change the example template header. They work
+alone or together with `import_header_similarity_threshold` and
+`import_ignore_unknown_headers`. Ambiguous aliases that resolve to more than one
+field, and multiple file headers that map to the same field, remain blocking
+errors. Technical paths still win when a header equals another field's path.
+
+### Approximate header recognition
+
+The standard import pipeline can optionally tolerate misspelled column headers.
+Set a percentage threshold on the import's spreadsheet
+`CategoryConfig.configuration`:
+
+```json
+{
+  "import_header_similarity_threshold": 90
+}
+```
+
+Omit this key or set it to `null` to retain the existing header recognition.
+When enabled, Flow first tries exact technical paths and exact labels (including
+`import_header_aliases`). Only unknown headers are compared by similarity
+against allowed technical names, Django field labels, configured aliases, and
+**every stored `ColumnTranslation` language**, including related-model labels.
+The active language does not restrict the catalog. A file may therefore mix
+technical names, French labels, English labels, and other registered languages.
+
+Similarity uses Python's `SequenceMatcher` ratio multiplied by 100 after
+case-folding and whitespace normalization. The unrounded score must reach the
+configured threshold, which must be above 0 and at most 100. For example,
+`tittle` matches `title` at approximately 90.91%: accepted at 90, rejected at 91.
+
+Each approximate match produces a non-blocking validation warning containing
+the original header, selected technical path, score, and threshold. Exact
+matches produce no similarity warning. Equally good matches to different
+fields, unmatched headers, and multiple headers targeting the same field are
+blocking errors; Flow does not pick another field to avoid a collision. Column
+values stay paired with the matched headers during preview and persistence.
+Custom business processors continue to own their header normalization.
+
+### Custom field cleaners and validators
+
+Configure custom functions on the import's spreadsheet
+`CategoryConfig.configuration`, alongside the built-in processes:
+
+```json
+{
+  "import_field_cleaners": {
+    "reference": ["strip", "myapp.imports.clean_reference"]
+  },
+  "import_field_validators": {
+    "reference": ["myapp.imports.validate_reference"]
+  }
+}
+```
+
+Each key must be an allowed technical import path. Values accept a single name
+or an ordered list. Nothing runs unless configured on that import.
+`import_field_validators` also accepts the built-in names from
+`import_field_types`; those checks supplement the model's native validators.
+
+For example, implement these functions in your application:
+
+```python
+from django.core.exceptions import ValidationError
+
+
+def clean_reference(value: str) -> str:
+    """Normalize a reference without discarding its content."""
+    return value.upper()
+
+
+def validate_reference(value: str) -> None:
+    """Reject references without the business prefix."""
+    if not value.startswith('REF-'):
+        raise ValidationError('The reference must start with REF-.')
+```
+
+Cleaners receive a string and must return a string. A change emits a warning.
+Raising `ValidationError` emits a warning and preserves the previous value.
+Validators receive the normalized cell value after cleaning, before model
+conversion, and are skipped for empty cells. Raise `ValidationError` for a
+blocking error; validator return values are ignored. Configured validators run
+in preview and again before any standard import row writes, including direct
+API imports. Native model validation still applies in preview.
+
+Dotted paths use the existing `ALLOWED_HOOK_MODULE_PREFIXES` setting. Missing
+imports, non-callables and unexpected exceptions propagate explicitly rather
+than being ignored. A cleaner returning a non-string raises `TypeError`.
+Functions must be deterministic and free of database writes or external side
+effects: they may run multiple times across preview, confirmation and relaunch.
+Business import processors continue to own their validation and cleaning.
+
+#### Configurable aliases
+
+The package provides its built-in cleaner and validator names by default.
+Add project-wide aliases in Django settings without editing the library:
+
+```python
+DJANGO_IMPORTEXPORT_FLOW = {
+    'CLEANER_ALIASES': {
+        'reference': 'myapp.imports.clean_reference',
+    },
+    'VALIDATOR_ALIASES': {
+        'reference': 'myapp.imports.validate_reference',
+    },
+    'ALLOWED_HOOK_MODULE_PREFIXES': ['myapp.imports'],
+}
+```
+
+Select them explicitly on each import's spreadsheet category:
+
+```json
+{
+  "import_field_cleaners": {"reference": ["strip", "reference"]},
+  "import_field_validators": {"reference": ["reference"]}
+}
+```
+
+Both settings default to `{}`: overrides are merged with the built-in registry,
+not substituted for it. A configured name replaces the built-in with that same
+name; unrelated built-ins remain available. Cleaner and validator registries
+are independent. Alias names are case-insensitive and cannot contain dots;
+values must be dotted callable paths, not other aliases.
+
+Validator aliases also work in `import_field_types`. Direct callable paths
+remain supported. Registering an alias does not activate or import its target:
+the import must select it. Selected alias targets follow
+`ALLOWED_HOOK_MODULE_PREFIXES`, just like direct paths. Invalid alias settings
+raise configuration errors instead of falling back silently.
 
 ### Business import processors
 
@@ -35,7 +362,11 @@ side effects during preview. Confirmed imports run atomically on that database:
 exceptions or returned errors roll back the processor's writes. Flow retains
 ownership of the uploaded file and audit row, and a relaunch reuses the saved
 file and filter payload with the current definition. Imports without a
-processor keep the standard pipeline and its partial-import behavior.
+processor keep the standard pipeline and its partial-import behavior for
+errors that occur during persistence. The preview validates the
+whole file before confirmation; confirmation repeats validation against the
+current definition. Custom processors replace generic validation and must
+implement their own field checks.
 
 ### Combined imports
 
